@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>师大课表 · 更新管理</title>
+<link rel="icon" href="assets/app-icon.png">
+<style>
+  :root{
+    --navy:#132541;--navy-soft:#2B3F5E;--blue:#2564D9;--blue-soft:#E8F0FE;
+    --bg:#F2F6FD;--card:#FFFFFF;--muted:#6B7A90;--line:#E3EAF6;
+    --green:#0E9F6E;--red:#D93F3F;--shadow:0 18px 50px rgba(37,100,217,.10),0 2px 8px rgba(19,37,65,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--navy);background:linear-gradient(180deg,#E9F1FF 0%,#F5F8FE 34%,var(--bg) 100%);
+    min-height:100vh;padding:28px 16px 56px;line-height:1.65;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+  .brand img{width:42px;height:42px;border-radius:13px;box-shadow:0 8px 18px rgba(224,132,44,.25);background:#FFF4DD}
+  .brand strong{display:block;font-size:16px;line-height:1.2}
+  .brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .back{font-size:13px;color:var(--blue);text-decoration:none;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+  h1{font-size:23px;letter-spacing:-.4px;margin-bottom:6px}
+  h2{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .muted{color:var(--muted);font-size:13px}
+  .notice{background:#F4F8FF;border:1px solid #D8E6FF;color:var(--navy-soft);border-radius:14px;padding:12px 14px;font-size:13px;margin-top:10px}
+  .notice.warn{background:#FFF8EB;border-color:#F7DFAF;color:#7A5313}
+  .current{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .stat{background:#F7FAFF;border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+  .stat span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+  .stat strong{font-size:15px;word-break:break-all}
+  label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--navy-soft)}
+  label small{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=number],input[type=password],textarea{
+    width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;
+    color:var(--navy);background:#FBFDFF;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,textarea:focus{border-color:#9EBDF6;box-shadow:0 0 0 3px rgba(37,100,217,.12);background:#fff}
+  textarea{min-height:104px;resize:vertical;line-height:1.6}
+  input[type=file]{width:100%;font-size:13px;padding:10px;border:1px dashed #B9CFF4;border-radius:12px;background:#F7FAFF}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:540px){.row{grid-template-columns:1fr}}
+  .check{display:flex;align-items:flex-start;gap:10px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#FAFCFF;cursor:pointer}
+  .check input{margin-top:4px;width:17px;height:17px;accent-color:var(--blue)}
+  .check strong{font-size:13px}
+  .check p{font-size:12px;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;transition:transform .12s,opacity .15s}
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .primary{background:linear-gradient(135deg,#2F74F0,#1B4FC4);color:#fff;box-shadow:0 10px 22px rgba(37,100,217,.28)}
+  .ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .link{font-size:12px;color:var(--muted);background:none;padding:6px 4px;font-weight:500;box-shadow:none}
+  .status{font-size:13px;border-radius:12px;padding:11px 14px;margin-top:14px;white-space:pre-wrap;word-break:break-word}
+  .status.info{background:var(--blue-soft);color:#1E4B9E}
+  .status.ok{background:#E8F8F1;color:#0A6B4A}
+  .status.err{background:#FDECEC;color:#9B2C2C}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#EEF4FF;padding:1px 6px;border-radius:6px}
+  details{margin-top:10px;font-size:13px;color:var(--muted)}
+  summary{cursor:pointer;font-weight:600;color:var(--navy-soft)}
+  ol{padding-left:20px;margin-top:8px;display:grid;gap:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index.html">
+      <img src="assets/app-icon.png" alt="师大课表">
+      <span><strong>师大课表 · 更新管理</strong><small>只保存版本信息和安装包，不收集用户数据</small></span>
+    </a>
+    <a class="back" href="index.html">← 返回官网</a>
+  </header>
+
+  <section class="card">
+    <h1>把新版本推给所有同学</h1>
+    <p class="muted">上传新的 APK、填写版本号和更新说明，点一下发布，同学打开 App 就会收到更新提示。以后不用再往群里挨个发安装包。</p>
+    <div id="currentBox" class="current">
+      <div class="stat"><span>当前线上版本</span><strong id="curName">读取中…</strong></div>
+      <div class="stat"><span>构建号（versionCode）</span><strong id="curCode">—</strong></div>
+      <div class="stat"><span>安装包大小</span><strong id="curSize">—</strong></div>
+      <div class="stat"><span>强制更新</span><strong id="curForce">—</strong></div>
+    </div>
+    <div id="loadHint" class="notice" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>① 管理员令牌</h2>
+    <label for="token">GitHub 访问令牌 <small>（只保存在这个浏览器里，不会上传到别处）</small></label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_… 或 ghp_…">
+    <div class="actions">
+      <button type="button" class="ghost" id="saveToken">保存到本浏览器</button>
+      <button type="button" class="link" id="clearToken">清除令牌</button>
+    </div>
+    <details>
+      <summary>怎么拿到令牌？（只需设置一次）</summary>
+      <ol>
+        <li>登录 GitHub，打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">新建 Fine-grained token</a>。</li>
+        <li>Token name 填「课表小助手更新」，Expiration 选「No expiration」或一年。</li>
+        <li>Repository access 选「Only select repositories」→ 勾选 <code>Hll-maker/kc-assistant</code>。</li>
+        <li>Permissions → Repository permissions → 找到 <b>Contents</b>，设为 <b>Read and write</b>。</li>
+        <li>点 Generate token，复制以 <code>github_pat_</code> 开头的令牌，粘贴到上面并保存。</li>
+      </ol>
+      <p style="margin-top:8px">令牌相当于仓库的钥匙，不要发给别人，也不要在公共电脑上保存。</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>② 选择新安装包</h2>
+    <input id="apk" type="file" accept=".apk,application/vnd.android.package-archive">
+    <p class="muted" style="margin-top:8px">文件会覆盖官网上的 <code>assets/apk/kc-assistant.apk</code>，大约 55 MB，上传需要一两分钟。</p>
+
+    <div class="row" style="margin-top:4px">
+      <div>
+        <label for="versionCode">构建号 versionCode <small>（必须比线上大）</small></label>
+        <input id="versionCode" type="number" min="1" step="1" inputmode="numeric">
+      </div>
+      <div>
+        <label for="versionName">版本号 versionName <small>（例如 1.8.2）</small></label>
+        <input id="versionName" type="text" maxlength="100" placeholder="例如 1.8.2">
+      </div>
+    </div>
+
+    <label for="notes">更新说明 <small>（会显示在更新弹窗里）</small></label>
+    <textarea id="notes" placeholder="例如：&#10;- 修复某某问题&#10;- 新增某某功能"></textarea>
+
+    <label class="check" for="force">
+      <input id="force" type="checkbox">
+      <span>
+        <strong>强制更新</strong>
+        <p>勾选后，旧版本用户必须更新，不能点「稍后」或「跳过此版本」，也不能按返回键关闭弹窗。</p>
+      </span>
+    </label>
+
+    <div class="actions">
+      <button type="button" class="primary" id="publish">上传并发布更新</button>
+      <button type="button" class="ghost" id="refresh">刷新线上版本</button>
+    </div>
+    <div id="status" class="status" hidden></div>
+    <div class="notice">发布完成后如果同学没看到弹窗，让他们打开 <b>设置 → 应用版本 → 检查更新</b>；旧版 v0.11 没有更新功能，需要最后手动装一次 v0.12 新包。</div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const OWNER = 'Hll-maker';
+  const REPO = 'kc-assistant';
+  const BRANCH = 'main';
+  const API = 'https://api.github.com';
+  const APK_PATH = 'assets/apk/kc-assistant.apk';
+  const MANIFEST_PATH = 'update.json';
+  const PAGES_BASE = 'https://hll-maker.github.io/kc-assistant/';
+  const TOKEN_KEY = 'kc_assistant_admin_token_v1';
+
+  const $ = (id) => document.getElementById(id);
+  const tokenInput = $('token');
+  const apkInput = $('apk');
+  const codeInput = $('versionCode');
+  const nameInput = $('versionName');
+  const notesInput = $('notes');
+  const forceInput = $('force');
+  const publishBtn = $('publish');
+  let current = null;
+
+  function setStatus(text, kind = 'info') {
+    const box = $('status');
+    box.hidden = !text;
+    box.className = 'status ' + kind;
+    box.textContent = text || '';
+  }
+
+  function showLoadHint(text) {
+    const box = $('loadHint');
+    box.hidden = !text;
+    box.textContent = text || '';
+  }
+
+  function formatSize(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+
+  function renderCurrent(info) {
+    current = info;
+    $('curName').textContent = info ? info.versionName : '尚未发布';
+    $('curCode').textContent = info ? String(info.versionCode) : '—';
+    $('curSize').textContent = info ? formatSize(info.size) : '—';
+    $('curForce').textContent = info ? (info.force ? '是' : '否') : '—';
+    if (info) {
+      codeInput.value = String(Number(info.versionCode) + 1);
+      if (!nameInput.value) nameInput.value = '';
+    } else {
+      codeInput.value = '1';
+    }
+  }
+
+  async function loadCurrent() {
+    showLoadHint('');
+    try {
+      const response = await fetch(PAGES_BASE + MANIFEST_PATH + '?_t=' + Date.now(), { cache: 'no-store' });
+      if (response.status === 404) {
+        renderCurrent(null);
+        showLoadHint('官网上还没有 update.json。发布第一个版本后就会自动生成。');
+        return;
+      }
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const info = await response.json();
+      renderCurrent(info);
+    } catch (error) {
+      renderCurrent(null);
+      showLoadHint('暂时读不到线上版本：' + error.message + '。仍然可以直接上传发布。');
+    }
+  }
+
+  function getToken() {
+    return tokenInput.value.trim();
+  }
+
+  tokenInput.value = localStorage.getItem(TOKEN_KEY) || '';
+  $('saveToken').addEventListener('click', () => {
+    const token = getToken();
+    if (!token) return setStatus('请先粘贴 GitHub 访问令牌。', 'err');
+    localStorage.setItem(TOKEN_KEY, token);
+    setStatus('令牌已保存在这个浏览器里。', 'ok');
+  });
+  $('clearToken').addEventListener('click', () => {
+    localStorage.removeItem(TOKEN_KEY);
+    tokenInput.value = '';
+    setStatus('已清除这个浏览器里保存的令牌。', 'info');
+  });
+  $('refresh').addEventListener('click', loadCurrent);
+
+  async function ghFetch(path, options = {}) {
+    const token = getToken();
+    if (!token) throw new Error('请先填写并保存 GitHub 访问令牌');
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + token,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(options.headers || {}),
+    };
+    const response = await fetch(API + path, { ...options, headers });
+    if (!response.ok) {
+      let detail = '';
+      try {
+        const body = await response.json();
+        detail = body && body.message ? body.message : '';
+      } catch (_) {}
+      if (response.status === 401) throw new Error('令牌无效或已过期，请重新生成（' + (detail || '401') + '）');
+      if (response.status === 403) throw new Error('令牌没有写入权限，请确认 Contents 权限为 Read and write（' + (detail || '403') + '）');
+      if (response.status === 404) throw new Error('找不到仓库或无权限（' + (detail || '404') + '）');
+      throw new Error('GitHub 返回 ' + response.status + (detail ? '：' + detail : ''));
+    }
+    return response.json();
+  }
+
+  async function existingSha(path) {
+    try {
+      const meta = await ghFetch(`/repos/${OWNER}/${REPO}/contents/${path}?ref=${BRANCH}`);
+      return meta && meta.sha ? meta.sha : null;
+    } catch (error) {
+      if (String(error.message).includes('404')) return null;
+      throw error;
+    }
+  }
+
+  async function putFile(path, base64, message, sha) {
+    const payload = { message, content: base64, branch: BRANCH };
+    if (sha) payload.sha = sha;
+    await ghFetch(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  function bytesToBase64(bytes) {
+    const chunk = 0x8000;
+    const parts = [];
+    for (let i = 0; i < bytes.length; i += chunk) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    return btoa(parts.join(''));
+  }
+
+  function utf8ToBase64(text) {
+    return bytesToBase64(new TextEncoder().encode(text));
+  }
+
+  function buildHistory(latest) {
+    const entries = [];
+    const seen = new Set();
+    const add = (versionName, notes) => {
+      const name = String(versionName || '').trim();
+      const text = String(notes || '').trim();
+      if (!name || !text || seen.has(name)) return;
+      seen.add(name);
+      entries.push({ versionName: name, notes: text });
+    };
+    if (latest) {
+      if (Array.isArray(latest.history)) {
+        for (const entry of latest.history) add(entry && entry.versionName, entry && entry.notes);
+      }
+      add(latest.versionName, latest.notes);
+    }
+    return entries;
+  }
+
+  publishBtn.addEventListener('click', async () => {
+    const token = getToken();
+    const file = apkInput.files && apkInput.files[0];
+    const code = Number.parseInt(codeInput.value, 10);
+    const versionName = nameInput.value.trim();
+    const notes = notesInput.value.trim();
+    const force = forceInput.checked;
+
+    if (!token) return setStatus('请先填写 GitHub 访问令牌，再发布。', 'err');
+    if (!file) return setStatus('请选择新的 APK 安装包。', 'err');
+    if (!file.name.toLowerCase().endsWith('.apk')) return setStatus('请选择 .apk 安装包文件。', 'err');
+    if (file.size < 4 || file.size > 1024 * 1024 * 1024) return setStatus('安装包大小异常，请检查文件。', 'err');
+    if (!Number.isSafeInteger(code) || code <= 0) return setStatus('构建号必须是正整数。', 'err');
+    if (current && code <= Number(current.versionCode)) {
+      return setStatus(`构建号必须大于线上版本（当前是 ${current.versionCode}）。`, 'err');
+    }
+    if (!versionName || versionName.length > 100) return setStatus('请填写版本号，例如 1.8.2。', 'err');
+    if (!notes) return setStatus('请填写更新说明，同学会在弹窗里看到。', 'err');
+
+    publishBtn.disabled = true;
+    try {
+      setStatus('1/4 正在计算安装包 SHA-256 校验值…', 'info');
+      const buffer = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buffer);
+      const sha256 = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0')).join('');
+
+      setStatus('2/4 正在检查 GitHub 上的旧文件…', 'info');
+      const oldApkSha = await existingSha(APK_PATH);
+      const oldManifestSha = await existingSha(MANIFEST_PATH);
+
+      setStatus(`3/4 正在上传安装包 ${formatSize(file.size)}，请保持页面打开…`, 'info');
+      const apkBase64 = bytesToBase64(new Uint8Array(buffer));
+      await putFile(APK_PATH, apkBase64, `发布 v${versionName} 安装包`, oldApkSha);
+
+      setStatus('4/4 正在写入更新信息 update.json…', 'info');
+      const manifest = {
+        versionName,
+        versionCode: code,
+        apk: 'kc-assistant.apk',
+        sha256,
+        size: file.size,
+        notes,
+        publishedAt: new Date().toISOString(),
+        force,
+        history: buildHistory(current),
+      };
+      await putFile(
+        MANIFEST_PATH,
+        utf8ToBase64(JSON.stringify(manifest, null, 2)),
+        `发布 v${versionName} 更新信息`,
+        oldManifestSha,
+      );
+      renderCurrent(manifest);
+      apkInput.value = '';
+      setStatus(`发布成功！v${versionName}（构建 ${code}）已上线。\nSHA-256：${sha256}\nGitHub Pages 大约需要 1 分钟生效，同学打开 App 即可收到更新。`, 'ok');
+    } catch (error) {
+      setStatus('发布失败：' + (error && error.message ? error.message : String(error)), 'err');
+    } finally {
+      publishBtn.disabled = false;
+    }
+  });
+
+  loadCurrent();
+})();
+</script>
+</body>
+</html>
