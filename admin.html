@@ -143,7 +143,7 @@
       <button type="button" class="ghost" id="refresh">刷新线上版本</button>
     </div>
     <div id="status" class="status" hidden></div>
-    <div class="notice">发布完成后如果同学没看到弹窗，让他们打开 <b>设置 → 应用版本 → 检查更新</b>；旧版 v0.11 没有更新功能，需要最后手动装一次 v0.12 新包。</div>
+    <div class="notice">发布完成后，官网首页会自动同步版本号、更新说明、安装包大小和 SHA-256 校验值。如果同学没看到弹窗，让他们打开 <b>设置 → 应用版本 → 检查更新</b>。</div>
   </section>
 </div>
 
@@ -368,7 +368,7 @@
       );
       renderCurrent(manifest);
       apkInput.value = '';
-      setStatus(`发布成功！v${versionName}（构建 ${code}）已上线。\nSHA-256：${sha256}\nGitHub Pages 大约需要 1 分钟生效，同学打开 App 即可收到更新。`, 'ok');
+      setStatus(`发布成功！v${versionName}（构建 ${code}）已上线，官网首页会自动同步。\nSHA-256：${sha256}\nGitHub Pages 大约需要 1 分钟生效，同学打开 App 即可收到更新。`, 'ok');
     } catch (error) {
       setStatus('发布失败：' + (error && error.message ? error.message : String(error)), 'err');
     } finally {
