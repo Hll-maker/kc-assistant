@@ -277,9 +277,10 @@
   .download-card::before{content:"";position:absolute;right:-80px;bottom:-120px;width:330px;height:330px;border-radius:999px;border:44px solid rgba(255,255,255,.05)}
   .dl-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;color:#CFE0FF}
   .download-card h2{font-size:clamp(26px,3vw,36px);font-weight:900;letter-spacing:-.4px;margin-top:14px;line-height:1.25}
-  .download-card .dl-sub{color:#B9CBEA;font-size:14.5px;margin-top:8px;max-width:520px}
+  .download-card .dl-sub{color:#B9CBEA;font-size:14.5px;margin-top:8px;max-width:520px;white-space:pre-line}
   .dl-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .dl-meta span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#E4EEFF}
+  .dl-meta b{font-weight:inherit}
   .dl-sha{margin-top:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font-size:11px;color:#B9CBEA;word-break:break-all;line-height:1.55}
   .dl-sha b{color:#fff;font-weight:800}
   .dl-right{position:relative;z-index:2;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:22px;backdrop-filter:blur(8px)}
@@ -411,7 +412,7 @@
     <a class="brand" href="#top" aria-label="课表小助手 首页">
       <span class="brand-mark" aria-hidden="true"><img src="assets/app-icon.png" alt=""></span>
       课表小助手
-      <span class="ver">v0.13</span>
+      <span class="ver" data-release-version>v1.9.0</span>
     </a>
     <nav class="nav" aria-label="主导航">
       <a href="#features">功能</a>
@@ -440,7 +441,7 @@
           <a class="btn btn-ghost" href="#features">看看功能</a>
         </div>
         <div class="hero-meta">
-          <span>当前版本 v0.13</span><i></i><span>仅 Android</span><i></i><span>免费 · 无广告</span><i></i><span>Flutter 构建</span>
+          <span>当前版本 <span data-release-version>v1.9.0</span></span><i></i><span>仅 Android</span><i></i><span>免费 · 无广告</span><i></i><span>Flutter 构建</span>
         </div>
       </div>
 
@@ -730,18 +731,21 @@
       <div class="download-card reveal">
         <div>
           <span class="dl-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg> ANDROID · 免费下载</span>
-          <h2>下载课表小助手 v0.13</h2>
-          <p class="dl-sub">本次更新：新增问题反馈，在「设置 → 应用版本 → 问题反馈」填好内容后会自动打开邮箱，点一下发送就能把建议或问题直接发给作者。</p>
+          <h2>下载课表小助手 <span data-release-version>v1.9.0</span></h2>
+          <p class="dl-sub" id="releaseNotes">新增问题反馈：设置 → 应用版本 → 问题反馈，填好后会打开手机邮箱，点一下发送即可直接发到作者邮箱。
+- 反馈类型可选功能建议 / 遇到问题 / 其他，联系方式选填
+- 默认附带软件版本和手机系统，可手动关闭
+- 不会附带教务账号、密码、课表、成绩或定位信息</p>
           <div class="dl-meta">
-            <span>版本 v0.13</span><span>Android 安装包（APK · 约 23.9 MB · 仅 arm64）</span><span>免费 · 无广告</span><span>Flutter 构建</span>
+            <span>版本 <b data-release-version>v1.9.0</b></span><span>Android 安装包（APK · <b id="releaseSize">约 23.9 MB</b> · 仅 arm64）</span><span>免费 · 无广告</span><span>Flutter 构建</span>
           </div>
           <div class="dl-sha">
             <b>SHA-256 校验值（debug 签名，可覆盖安装旧版本）：</b><br>
-            <span class="mono">a6c149ac5fa848414773c17851d29d90f3a8397fe6aec2f55f7c76b19acbd7ad</span>
+            <span class="mono" id="releaseSha">a6c149ac5fa848414773c17851d29d90f3a8397fe6aec2f55f7c76b19acbd7ad</span>
           </div>
         </div>
         <div class="dl-right">
-          <a class="btn dl-btn" href="assets/apk/kc-assistant.apk" download>
+          <a class="btn dl-btn" id="downloadApk" href="assets/apk/kc-assistant.apk?v=40" download>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
             下载 APK 安装包
           </a>
@@ -901,6 +905,51 @@
       if(ph) ph.hidden = true;
     };
     probe.src = 'assets/donate-qr.png';
+  })();
+
+  // 从 update.json 自动同步版本号、更新说明、安装包大小和 SHA-256
+  (function(){
+    var notesEl = document.getElementById('releaseNotes');
+    var sizeEl = document.getElementById('releaseSize');
+    var shaEl = document.getElementById('releaseSha');
+    var dlLink = document.getElementById('downloadApk');
+    function formatSize(bytes){
+      var n = Number(bytes);
+      if(!isFinite(n) || n <= 0) return '';
+      return (n / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    function render(info){
+      if(!info || typeof info !== 'object') return;
+      var version = String(info.versionName || '').trim();
+      if(version){
+        var label = 'v' + version;
+        document.querySelectorAll('[data-release-version]').forEach(function(el){
+          el.textContent = label;
+        });
+      }
+      if(notesEl && info.notes){
+        notesEl.textContent = String(info.notes).trim();
+      }
+      if(sizeEl){
+        var size = formatSize(info.size);
+        if(size) sizeEl.textContent = '约 ' + size;
+      }
+      if(shaEl && info.sha256){
+        shaEl.textContent = String(info.sha256).trim();
+      }
+      if(dlLink && info.versionCode){
+        dlLink.href = 'assets/apk/kc-assistant.apk?v=' + encodeURIComponent(String(info.versionCode));
+      }
+    }
+    fetch('update.json?_t=' + Date.now(), {cache: 'no-store'})
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(render)
+      .catch(function(){
+        // 网络异常时保留页面内置的当前版本信息
+      });
   })();
 
   // 滚动显现
