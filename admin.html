@@ -114,7 +114,7 @@
   <section class="card">
     <h2>② 选择新安装包</h2>
     <input id="apk" type="file" accept=".apk,application/vnd.android.package-archive">
-    <p class="muted" style="margin-top:8px">文件会覆盖官网上的 <code>assets/apk/kc-assistant.apk</code>，大约 55 MB，上传需要一两分钟。</p>
+    <p class="muted" style="margin-top:8px">文件会覆盖官网上的 <code>assets/apk/kc-assistant.apk</code>。请使用精简版安装包（约 24 MB，只含 arm64），上传大约需要半分钟到一分钟；超过 35 MB 的包 GitHub 接口传不动。</p>
 
     <div class="row" style="margin-top:4px">
       <div>
@@ -324,6 +324,7 @@
     if (!file) return setStatus('请选择新的 APK 安装包。', 'err');
     if (!file.name.toLowerCase().endsWith('.apk')) return setStatus('请选择 .apk 安装包文件。', 'err');
     if (file.size < 4 || file.size > 1024 * 1024 * 1024) return setStatus('安装包大小异常，请检查文件。', 'err');
+    if (file.size > 35 * 1024 * 1024) return setStatus('这个安装包超过 35 MB，GitHub 网页接口传不动。请改用精简版构建命令重新打包：flutter build apk --release --target-platform android-arm64（约 24 MB）。', 'err');
     if (!Number.isSafeInteger(code) || code <= 0) return setStatus('构建号必须是正整数。', 'err');
     if (current && code <= Number(current.versionCode)) {
       return setStatus(`构建号必须大于线上版本（当前是 ${current.versionCode}）。`, 'err');
