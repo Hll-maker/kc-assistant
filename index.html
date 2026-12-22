@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>课表小助手 · 把课表装进口袋</title>
+<meta name="description" content="课表小助手：面向在校大学生的轻量课表工具，支持教务课表同步、三校区校园天气、空教室查询、二课活动提醒、学习通待办汇总。非官方个人作品，免费、只读、不保存密码。">
+<meta name="theme-color" content="#F3F7FF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232564D9'/%3E%3Crect x='14' y='18' width='36' height='32' rx='7' fill='%23fff'/%3E%3Crect x='14' y='18' width='36' height='10' rx='5' fill='%23132541'/%3E%3Crect x='21' y='11' width='5' height='13' rx='2.5' fill='%23132541'/%3E%3Crect x='38' y='11' width='5' height='13' rx='2.5' fill='%23132541'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%232564D9'/%3E%3Ccircle cx='32' cy='36' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='40' cy='36' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='24' cy='44' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='32' cy='44' r='3' fill='%232564D9'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --navy:#132541;
+    --navy-soft:#2B3F5E;
+    --blue:#2564D9;
+    --blue-bright:#2064E3;
+    --blue-soft:#E8F0FE;
+    --blue-line:#CFE0FF;
+    --bg:#F2F6FD;
+    --card:#FFFFFF;
+    --muted:#6B7A90;
+    --line:#E3EAF6;
+    --mint:#10B981;
+    --orange:#F59E0B;
+    --violet:#7C5CFC;
+    --shadow:0 18px 50px rgba(37,100,217,.10), 0 2px 8px rgba(19,37,65,.04);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--navy);
+    background:
+      radial-gradient(900px 520px at 88% -6%, rgba(37,100,217,.16), transparent 60%),
+      radial-gradient(700px 460px at -8% 22%, rgba(124,92,252,.10), transparent 60%),
+      var(--bg);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  img{display:block;max-width:100%}
+  .wrap{width:min(1120px, calc(100% - 40px));margin:0 auto}
+  .mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    background:rgba(242,246,253,.78);
+    border-bottom:1px solid transparent;
+    transition:border-color .25s, box-shadow .25s;
+  }
+  .topbar.scrolled{border-color:rgba(19,37,65,.07);box-shadow:0 6px 24px rgba(19,37,65,.05)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
+  .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#3D7BFF,#1C4FC4);display:grid;place-items:center;box-shadow:0 6px 14px rgba(37,100,217,.32)}
+  .brand-mark svg{width:22px;height:22px}
+  .brand .ver{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:2px 8px;border-radius:999px;letter-spacing:.2px}
+  .nav{display:flex;align-items:center;gap:6px}
+  .nav a{padding:8px 14px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--navy-soft);transition:.2s}
+  .nav a:hover{background:#fff;color:var(--blue)}
+  .nav .nav-cta{background:var(--navy);color:#fff;margin-left:8px;padding:9px 18px}
+  .nav .nav-cta:hover{background:var(--blue);color:#fff}
+
+  /* ===== 通用按钮 ===== */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 24px;border-radius:16px;font-weight:700;font-size:16px;transition:transform .2s, box-shadow .2s, background .2s}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn-primary{background:linear-gradient(135deg,#2F74F0,#1B4FC4);color:#fff;box-shadow:0 12px 26px rgba(37,100,217,.32)}
+  .btn-primary:hover{box-shadow:0 16px 32px rgba(37,100,217,.42);transform:translateY(-1px)}
+  .btn-ghost{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:0 6px 18px rgba(19,37,65,.05)}
+  .btn-ghost:hover{border-color:var(--blue-line);color:var(--blue)}
+  .btn svg{width:19px;height:19px;flex:none}
+
+  /* ===== 首屏 ===== */
+  .hero{padding:54px 0 30px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;font-size:13px;font-weight:700;color:var(--navy-soft);box-shadow:0 6px 18px rgba(19,37,65,.05)}
+  .eyebrow .dot{width:22px;height:22px;border-radius:999px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue)}
+  .eyebrow .dot svg{width:13px;height:13px}
+  h1{margin-top:20px;font-size:clamp(36px,4.6vw,58px);line-height:1.14;letter-spacing:-1.2px;font-weight:900}
+  h1 .accent{color:var(--blue);position:relative;white-space:nowrap}
+  h1 .accent::after{content:"";position:absolute;left:2%;right:2%;bottom:4px;height:10px;border-radius:99px;background:linear-gradient(90deg,rgba(37,100,217,.22),rgba(124,92,252,.14));z-index:-1}
+  .hero-sub{margin-top:20px;font-size:17px;color:var(--navy-soft);max-width:520px}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .hero-meta{margin-top:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .hero-meta i{width:4px;height:4px;border-radius:99px;background:#B9C6D9;display:inline-block}
+
+  /* ===== 手机模型 ===== */
+  .phone-stage{position:relative;display:flex;justify-content:center;padding:10px 0}
+  .phone-stage::before{content:"";position:absolute;width:340px;height:340px;border-radius:999px;background:radial-gradient(circle at 35% 30%, rgba(61,123,255,.30), rgba(124,92,252,.12) 55%, transparent 72%);top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(10px)}
+  .float-chip{position:absolute;z-index:3;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 14px 34px rgba(19,37,65,.14);display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;animation:floaty 5.5s ease-in-out infinite}
+  .float-chip small{display:block;font-weight:500;color:var(--muted);font-size:11px;line-height:1.3}
+  .float-chip .fc-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
+  .chip-a{top:12%;left:-6px;animation-delay:-1s}
+  .chip-b{bottom:16%;right:-8px;animation-delay:-3s}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+  .phone{
+    position:relative;width:300px;border-radius:46px;padding:10px;
+    background:linear-gradient(160deg,#20324E,#0D1A2E);
+    box-shadow:0 34px 70px rgba(19,37,65,.30), 0 6px 18px rgba(19,37,65,.18), inset 0 0 0 1.5px rgba(255,255,255,.12);
+    flex:none;
+  }
+  .screen{
+    position:relative;border-radius:37px;overflow:hidden;height:626px;
+    background:linear-gradient(180deg,#E9F1FF 0%,#F4F8FF 26%,#F5F7FB 100%);
+    color:var(--navy);display:flex;flex-direction:column;
+  }
+  .sbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;font-size:11px;font-weight:800;letter-spacing:.2px;flex:none}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:74px;height:20px;border-radius:99px;background:#0D1A2E;z-index:5}
+  .sbar-r{display:flex;align-items:center;gap:5px}
+  .sig{display:flex;align-items:flex-end;gap:1.5px}
+  .sig i{width:2.5px;background:var(--navy);border-radius:1px;display:block}
+  .sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px}
+  .bat{width:20px;height:10px;border:1.4px solid var(--navy);border-radius:3px;position:relative;padding:1.5px}
+  .bat::after{content:"";position:absolute;right:-3.5px;top:2.5px;width:2px;height:4px;border-radius:0 2px 2px 0;background:var(--navy)}
+  .bat b{display:block;height:100%;width:72%;background:var(--navy);border-radius:1px}
+
+  .app-head{padding:14px 18px 6px;flex:none}
+  .app-head h3{font-size:25px;font-weight:900;letter-spacing:.5px;line-height:1.2}
+  .app-head p{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600}
+  .seg{display:flex;background:#fff;border-radius:999px;padding:4px;margin:10px 16px 4px;box-shadow:0 4px 14px rgba(19,37,65,.05);flex:none}
+  .seg span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 0;border-radius:999px;color:var(--muted)}
+  .seg span.on{background:var(--blue-soft);color:var(--blue)}
+
+  .app-body{padding:8px 14px 0;flex:1;overflow:hidden}
+  .day-banner{background:linear-gradient(135deg,#2F74F0,#1E55CB);border-radius:20px;padding:14px 15px;color:#fff;box-shadow:0 12px 24px rgba(37,100,217,.26);position:relative;overflow:hidden}
+  .day-banner::after{content:"";position:absolute;right:-24px;top:-30px;width:110px;height:110px;border-radius:999px;background:rgba(255,255,255,.14)}
+  .day-banner .db-t{font-size:11px;opacity:.86;font-weight:600}
+  .day-banner .db-m{font-size:19px;font-weight:900;margin-top:2px;letter-spacing:.2px}
+  .day-banner .db-s{font-size:11px;opacity:.9;margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+  .sec-t{display:flex;align-items:center;justify-content:space-between;margin:13px 2px 7px;font-size:12px;font-weight:800}
+  .sec-t small{font-weight:600;color:var(--muted);font-size:10.5px}
+  .course{display:flex;gap:10px;background:#fff;border-radius:18px;padding:10px 11px;margin-bottom:8px;box-shadow:0 4px 14px rgba(19,37,65,.045);align-items:center}
+  .course .time{width:42px;flex:none;text-align:center}
+  .course .time b{display:block;font-size:13px;font-weight:900;line-height:1.25}
+  .course .time span{font-size:9px;color:var(--muted);font-weight:600}
+  .course .bar{width:4px;align-self:stretch;border-radius:99px;background:var(--blue);flex:none}
+  .course .info{flex:1;min-width:0}
+  .course .info b{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course .info span{display:block;font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course .tag{font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;background:var(--blue-soft);color:var(--blue);flex:none}
+  .course.c2 .bar{background:var(--mint)} .course.c2 .tag{background:#E3F8F0;color:#0E9F6E}
+  .course.c3 .bar{background:var(--orange)} .course.c3 .tag{background:#FFF3DC;color:#C77A05}
+  .course.c4 .bar{background:var(--violet)} .course.c4 .tag{background:#EEE9FF;color:#6A4AE8}
+
+  .tabbar{margin:0 12px 12px;background:#fff;border-radius:26px;padding:8px 6px 7px;display:flex;justify-content:space-around;box-shadow:0 10px 24px rgba(19,37,65,.10);flex:none}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:700;color:#8795AA;flex:1;padding:4px 0;border-radius:16px}
+  .tab svg{width:19px;height:19px}
+  .tab.on{color:var(--blue);background:var(--blue-soft)}
+
+  /* 学习 mock */
+  .ddl-card{background:#fff;border-radius:18px;padding:11px 12px;margin-bottom:8px;box-shadow:0 4px 14px rgba(19,37,65,.045);display:flex;gap:10px;align-items:center}
+  .ddl-ico{width:34px;height:34px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none;font-weight:900;font-size:11px}
+  .ddl-card .d-info{flex:1;min-width:0}
+  .ddl-card .d-info b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ddl-card .d-info span{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-top:1px}
+  .ddl-card .due{font-size:9px;font-weight:800;padding:3px 7px;border-radius:99px;background:#FFEAEA;color:#D64545;flex:none}
+  .ddl-card .due.ok{background:#E3F8F0;color:#0E9F6E}
+  .ddl-card .due.warn{background:#FFF3DC;color:#C77A05}
+  .mini-note{margin-top:4px;background:rgba(37,100,217,.06);border:1px dashed var(--blue-line);border-radius:14px;padding:8px 10px;font-size:9.5px;color:var(--navy-soft);font-weight:600;line-height:1.5}
+
+  /* 空教室 mock */
+  .room-chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .room-chips span{font-size:9.5px;font-weight:700;padding:4px 8px;border-radius:99px;background:#fff;color:var(--navy-soft);border:1px solid var(--line)}
+  .room-chips span.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .room-grid{background:#fff;border-radius:18px;padding:9px;box-shadow:0 4px 14px rgba(19,37,65,.045)}
+  .room-row{display:flex;align-items:center;gap:4px;margin-bottom:5px}
+  .room-row:last-child{margin-bottom:0}
+  .room-name{width:64px;font-size:9px;font-weight:800;flex:none;line-height:1.3}
+  .room-name small{display:block;font-size:8px;color:var(--muted);font-weight:600}
+  .slots{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;flex:1}
+  .slots i{height:15px;border-radius:4px;background:#E8F7F1;display:grid;place-items:center;font-style:normal;font-size:8px;color:#0E9F6E;font-weight:900}
+  .slots i.busy{background:#EEF2F8;color:#A7B3C4}
+  .legend{display:flex;gap:12px;margin-top:8px;font-size:9px;color:var(--muted);font-weight:600;justify-content:center}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#B9ECD8;margin-right:4px;vertical-align:-1px}
+  .legend i.b{background:#DFE5EE}
+
+
+  /* 校园 · 身份码 mock */
+  .info-card{background:#fff;border-radius:18px;padding:11px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(19,37,65,.045);margin-bottom:9px}
+  .info-card .ic{width:36px;height:36px;border-radius:12px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
+  .info-card .ic svg{width:18px;height:18px}
+  .info-card b{display:block;font-size:12px;font-weight:800}
+  .info-card span{display:block;font-size:9.5px;color:var(--muted);font-weight:600;margin-top:1px}
+  .link-card{background:#fff;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 14px rgba(19,37,65,.045);margin-bottom:4px}
+  .link-card .lc{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:900}
+  .link-card .lc.pdd{background:#FFECEC;color:#E0353B}
+  .link-card .lc.tb{background:#FFF1E3;color:#F06A00}
+  .link-card b{flex:1;font-size:12.5px;font-weight:800}
+  .link-card svg{width:13px;height:13px;color:var(--muted);flex:none}
+  .link-action{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;font-weight:800;color:var(--blue);padding:5px 0 9px}
+  .link-action svg{width:11px;height:11px}
+  .shot-scale .info-card{padding:9px 10px;border-radius:15px;margin-bottom:7px}
+  .shot-scale .link-card{padding:8px 10px;border-radius:15px}
+  .shot-scale .link-card b{font-size:11px}
+  .shot-scale .link-action{font-size:9px;padding:4px 0 7px}
+  .shot-scale .room-chips span{font-size:8.5px;padding:3px 7px}
+
+  /* ===== 信任条 ===== */
+  .trust-strip{margin:18px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .trust-item{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:14px 16px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;color:var(--navy-soft);box-shadow:0 8px 22px rgba(19,37,65,.04)}
+  .trust-item .t-ico{width:32px;height:32px;border-radius:11px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
+  .trust-item .t-ico svg{width:17px;height:17px}
+  .trust-item small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+
+  /* ===== 区块标题 ===== */
+  section{position:relative}
+  .block{padding:72px 0 10px}
+  .sec-head{max-width:640px;margin-bottom:28px}
+  .sec-kicker{display:inline-block;font-size:13px;font-weight:800;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase}
+  .sec-head h2{font-size:clamp(26px,3.2vw,38px);font-weight:900;letter-spacing:-.5px;line-height:1.25;margin-top:8px}
+  .sec-head p{margin-top:10px;color:var(--muted);font-size:15.5px}
+
+  /* ===== 功能 ===== */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 22px;box-shadow:0 10px 30px rgba(19,37,65,.04);transition:transform .25s, box-shadow .25s, border-color .25s;position:relative;overflow:hidden}
+  .feat:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--blue-line)}
+  .feat .f-ico{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;margin-bottom:16px}
+  .feat .f-ico svg{width:23px;height:23px}
+  .feat h3{font-size:17.5px;font-weight:900;letter-spacing:.1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .feat h3 em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--blue);background:var(--blue-soft);border-radius:99px;padding:2px 8px}
+  .feat p{margin-top:8px;font-size:13.8px;color:var(--muted);line-height:1.7}
+  .feat .f-foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--navy-soft);font-weight:600;display:flex;align-items:center;gap:6px}
+  .feat .f-foot svg{width:13px;height:13px;color:var(--mint);flex:none}
+  .ico-blue{background:#E8F0FE;color:#2564D9}
+  .ico-mint{background:#E3F8F0;color:#0E9F6E}
+  .ico-orange{background:#FFF3DC;color:#C77A05}
+  .ico-violet{background:#EEE9FF;color:#6A4AE8}
+  .ico-rose{background:#FFE9EF;color:#D6406A}
+  .ico-cyan{background:#E1F6FB;color:#0A86A8}
+
+  /* ===== 界面展示 ===== */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:end}
+  .shot-card{background:linear-gradient(180deg,#FFFFFF,#F8FBFF);border:1px solid var(--line);border-radius:30px;padding:18px 16px 20px;text-align:center;box-shadow:0 12px 34px rgba(19,37,65,.05)}
+  .shot-phone-wrap{display:flex;justify-content:center;margin-bottom:14px}
+  .shot-phone-wrap .phone{width:248px;border-radius:40px;padding:8px}
+  .shot-phone-wrap .screen{height:516px;border-radius:32px}
+  .shot-card h4{font-size:16px;font-weight:900}
+  .shot-card p{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .shot-img{border-radius:32px;overflow:hidden;box-shadow:0 28px 56px rgba(19,37,65,.22), 0 0 0 8px #132541;width:248px;margin:0 auto;background:#132541}
+  .shot-img img{width:100%;height:auto}
+  .shot-scale .app-head h3{font-size:21px}
+  .shot-scale .app-head{padding:11px 15px 4px}
+  .shot-scale .seg{margin:8px 13px 2px}
+  .shot-scale .seg span{font-size:10.5px;padding:6px 0}
+  .shot-scale .app-body{padding:6px 11px 0}
+  .shot-scale .day-banner{padding:11px 12px;border-radius:16px}
+  .shot-scale .day-banner .db-m{font-size:16px}
+  .shot-scale .day-banner .db-s{font-size:9.5px}
+  .shot-scale .sec-t{font-size:10.5px;margin:10px 1px 6px}
+  .shot-scale .course{padding:8px 9px;border-radius:15px;margin-bottom:6px;gap:8px}
+  .shot-scale .course .time{width:36px}
+  .shot-scale .course .time b{font-size:11.5px}
+  .shot-scale .course .info b{font-size:11px}
+  .shot-scale .course .info span{font-size:9px}
+  .shot-scale .ddl-card{padding:9px 10px;border-radius:15px;margin-bottom:6px}
+  .shot-scale .ddl-card .d-info b{font-size:11px}
+  .shot-scale .ddl-card .due{font-size:8.5px;padding:2px 6px}
+  .shot-scale .tabbar{margin:0 9px 9px;padding:6px 4px 5px;border-radius:21px}
+  .shot-scale .tab{font-size:8px}
+  .shot-scale .tab svg{width:16px;height:16px}
+  .shot-scale .mini-note{font-size:8.5px}
+  .shot-scale .room-name{width:56px;font-size:8px}
+  .shot-scale .slots i{height:13px}
+  .shot-caption-note{margin-top:14px;font-size:12px;color:var(--muted)}
+
+  /* ===== 下载 ===== */
+  .download-card{position:relative;border-radius:34px;padding:34px;background:
+      radial-gradient(600px 300px at 100% 0%, rgba(61,123,255,.20), transparent 65%),
+      linear-gradient(135deg,#132541 0%,#1B355D 55%,#1F4A8F 100%);
+    color:#fff;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;overflow:hidden;box-shadow:0 30px 70px rgba(19,37,65,.30)}
+  .download-card::before{content:"";position:absolute;right:-80px;bottom:-120px;width:330px;height:330px;border-radius:999px;border:44px solid rgba(255,255,255,.05)}
+  .dl-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;color:#CFE0FF}
+  .download-card h2{font-size:clamp(26px,3vw,36px);font-weight:900;letter-spacing:-.4px;margin-top:14px;line-height:1.25}
+  .download-card .dl-sub{color:#B9CBEA;font-size:14.5px;margin-top:8px;max-width:520px}
+  .dl-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .dl-meta span{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#E4EEFF}
+  .dl-sha{margin-top:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font-size:11px;color:#B9CBEA;word-break:break-all;line-height:1.55}
+  .dl-sha b{color:#fff;font-weight:800}
+  .dl-right{position:relative;z-index:2;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:22px;backdrop-filter:blur(8px)}
+  .dl-right .btn{width:100%}
+  .dl-btn{background:#fff;color:var(--navy);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+  .dl-btn:hover{background:#EDF3FF}
+  .dl-steps{margin-top:14px;font-size:12px;color:#B9CBEA;line-height:1.9}
+  .dl-steps b{color:#fff}
+  .dl-also{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.18);font-size:11.5px;color:#9FB5D9}
+  .dl-also a{color:#CFE0FF;text-decoration:underline;text-underline-offset:2px}
+
+  /* ===== 隐私与说明 ===== */
+  .privacy-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:0 10px 30px rgba(19,37,65,.04)}
+  .panel h3{font-size:19px;font-weight:900;display:flex;align-items:center;gap:9px}
+  .panel h3 svg{width:21px;height:21px;color:var(--blue)}
+  .p-list{list-style:none;margin-top:16px;display:grid;gap:12px}
+  .p-list li{display:flex;gap:11px;font-size:14px;color:var(--navy-soft);line-height:1.65}
+  .p-list li .ck{width:22px;height:22px;border-radius:8px;background:#E3F8F0;color:#0E9F6E;display:grid;place-items:center;flex:none;margin-top:2px}
+  .p-list li .ck svg{width:13px;height:13px}
+  .p-list li b{color:var(--navy);font-weight:800}
+  .disclaimer{background:#FFF9EC;border:1px solid #F6E2B8;border-radius:20px;padding:18px 18px;font-size:13px;color:#6B5320;line-height:1.8;margin-top:16px}
+  .disclaimer b{color:#8A5A00}
+  .faq{margin-top:22px;display:grid;gap:10px}
+  details{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0 18px;overflow:hidden}
+  details summary{list-style:none;cursor:pointer;padding:16px 0;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";font-size:20px;font-weight:600;color:var(--blue);width:24px;height:24px;border-radius:8px;background:var(--blue-soft);display:grid;place-items:center;flex:none;transition:transform .2s}
+  details[open] summary::after{content:"–";transform:rotate(180deg)}
+  details .a{padding:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.75}
+
+
+  /* ===== 赞助 ===== */
+  .support-card{
+    position:relative;border-radius:30px;padding:32px;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center;
+    background:
+      radial-gradient(420px 260px at 100% 0%, rgba(245,158,11,.14), transparent 65%),
+      linear-gradient(135deg,#FFFFFF 0%,#FFFBF2 100%);
+    border:1px solid #F4E4C4;box-shadow:0 16px 44px rgba(120,90,20,.08);overflow:hidden;
+  }
+  .support-card h2{font-size:clamp(24px,3vw,34px);font-weight:900;letter-spacing:-.4px;line-height:1.25;margin-top:6px}
+  .support-lead{margin-top:12px;font-size:15px;color:var(--navy-soft);line-height:1.8;max-width:560px}
+  .support-points{list-style:none;margin-top:16px;display:grid;gap:8px}
+  .support-points li{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--navy-soft);font-weight:600}
+  .support-points li::before{content:"";width:6px;height:6px;border-radius:99px;background:#E8A317;flex:none}
+  .support-thanks{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.7}
+  .qr-col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .qr-box{width:196px;height:196px;border-radius:22px;background:#fff;border:1.5px dashed #E4CB9D;display:grid;place-items:center;padding:10px;box-shadow:0 10px 26px rgba(120,90,20,.08);position:relative}
+  .qr-box.has-qr{border-style:solid;border-color:#F0E2C8;padding:8px}
+  .qr-box img{width:100%;height:100%;object-fit:contain;border-radius:14px}
+  .qr-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#9A8560;padding:6px}
+  .qr-placeholder svg{width:30px;height:30px;color:#D9A441}
+  .qr-placeholder b{font-size:13.5px;color:#7A6338;font-weight:800}
+  .qr-placeholder span{font-size:11px;line-height:1.55}
+  .qr-placeholder code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;background:#FBF3E4;color:#8A6A2A;padding:1px 5px;border-radius:5px}
+  .qr-cap{text-align:center}
+  .qr-cap b{display:block;font-size:13.5px;font-weight:800;color:var(--navy)}
+  .qr-cap span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6;max-width:230px}
+  .donor-card{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 26px;box-shadow:0 10px 30px rgba(19,37,65,.04)}
+  .donor-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .donor-head h3{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+  .donor-head h3 svg{width:20px;height:20px;color:#E8A317}
+  .donor-head p{font-size:13.5px;color:var(--muted)}
+  .donor-empty{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:42px;padding:10px 12px;border-radius:16px;background:#FAFBFE;border:1px dashed var(--line)}
+  .donor-name{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--navy-soft);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;box-shadow:0 3px 10px rgba(19,37,65,.04)}
+  .donor-hint{font-size:12.5px;color:#93A2B7}
+  .donor-note{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.75}
+
+  /* ===== 页脚 ===== */
+  footer{margin-top:72px;padding:30px 0 44px;border-top:1px solid rgba(19,37,65,.07);color:var(--muted);font-size:13px}
+  .foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .foot-brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy)}
+  .foot-brand .brand-mark{width:28px;height:28px;border-radius:9px}
+  .foot-brand .brand-mark svg{width:16px;height:16px}
+  .foot-links{display:flex;gap:18px;flex-wrap:wrap}
+  .foot-links a:hover{color:var(--blue)}
+  .foot-note{margin-top:14px;font-size:12px;color:#93A2B7;line-height:1.8}
+
+  /* ===== 滚动显现 ===== */
+  .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .js .reveal{opacity:1;transform:none;transition:none}
+    .float-chip{animation:none}
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:30px}
+    .hero .phone-stage{order:2}
+    .hero-text{order:1}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+    .shots{grid-template-columns:1fr;gap:18px}
+    .shot-card{padding:20px 16px 22px}
+    .download-card{grid-template-columns:1fr;padding:26px}
+    .privacy-grid{grid-template-columns:1fr}
+    .support-card{grid-template-columns:1fr;padding:26px}
+    .trust-strip{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:640px){
+    .wrap{width:calc(100% - 32px)}
+    .nav a:not(.nav-cta){display:none}
+    .topbar-in{height:62px}
+    .hero{padding:32px 0 18px}
+    .hero-sub{font-size:15.5px}
+    h1{font-size:clamp(33px,9.6vw,42px)}
+    .btn{height:50px;font-size:15px;padding:0 18px}
+    .hero-actions .btn{flex:1 1 auto}
+    .feat-grid{grid-template-columns:1fr}
+    .block{padding:54px 0 6px}
+    .float-chip{display:none}
+    .trust-strip{grid-template-columns:1fr 1fr;gap:8px}
+    .trust-item{padding:11px 10px;font-size:12px;border-radius:15px}
+    .trust-item .t-ico{width:28px;height:28px}
+    .download-card{padding:22px;border-radius:26px}
+    .panel{padding:20px;border-radius:22px}
+    .support-card{padding:22px;border-radius:24px}
+    .donor-card{padding:20px;border-radius:20px}
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar" id="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="课表小助手 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#fff"/><rect x="3" y="5" width="18" height="5.5" rx="2.75" fill="#132541"/><rect x="7" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><rect x="14.8" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><circle cx="7.6" cy="14" r="1.5" fill="#2564D9"/><circle cx="12" cy="14" r="1.5" fill="#9DB9F0"/><circle cx="16.4" cy="14" r="1.5" fill="#2564D9"/><circle cx="7.6" cy="17.4" r="1.5" fill="#9DB9F0"/><circle cx="12" cy="17.4" r="1.5" fill="#2564D9"/></svg>
+      </span>
+      课表小助手
+      <span class="ver">v0.11</span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#features">功能</a>
+      <a href="#screens">界面</a>
+      <a href="#support">赞助</a>
+      <a href="#notes">说明</a>
+      <a class="nav-cta" href="#download">下载</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <span class="eyebrow"><span class="dot"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z" fill="currentColor"/></svg></span>非官方个人作品 · 免费 · 只读</span>
+        <h1>把课表，<br>装进<span class="accent">课表小助手</span></h1>
+        <p class="hero-sub">课表、校园天气、空教室、二课活动、学习通待办，一个 App 看完。数据只在本机处理，不保存你的教务密码，也没有自己的服务器。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+            下载 Android 安装包
+          </a>
+          <a class="btn btn-ghost" href="#features">看看功能</a>
+        </div>
+        <div class="hero-meta">
+          <span>当前版本 v0.11</span><i></i><span>仅 Android</span><i></i><span>免费 · 无广告</span><i></i><span>Flutter 构建</span>
+        </div>
+      </div>
+
+      <div class="phone-stage" aria-hidden="true">
+        <div class="float-chip chip-a">
+          <span class="fc-ico" style="background:#E8F0FE;color:#2564D9"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/></svg></span>
+          <span>从教务同步课表<small>只读 · 不存密码</small></span>
+        </div>
+        <div class="float-chip chip-b">
+          <span class="fc-ico" style="background:#E3F8F0;color:#0E9F6E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span>
+          <span>今天 4 节课 · 2 间空教室<small>打开即看</small></span>
+        </div>
+
+        <div class="phone">
+          <div class="island"></div>
+          <div class="screen">
+            <div class="sbar"><span>9:41</span><span class="sbar-r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><b></b></span></span></div>
+            <div class="app-head">
+              <h3>今日课表</h3>
+              <p>第 16 周 · 星期二 · 晴 9°C</p>
+            </div>
+            <div class="app-body">
+              <div class="day-banner">
+                <div class="db-t">今天共有</div>
+                <div class="db-m">4 节课 · 下一节 15:50</div>
+                <div class="db-s"><span>综合实训楼 B203</span><span>大学英语（三）</span></div>
+              </div>
+              <div class="sec-t"><span>上午</span><small>2 节</small></div>
+              <div class="course">
+                <div class="time"><b>08:00</b><span>第 1-2 节</span></div>
+                <div class="bar"></div>
+                <div class="info"><b>综合英语（一）</b><span>文科楼 A305 · 王老师</span></div>
+                <div class="tag">必修</div>
+              </div>
+              <div class="course c2">
+                <div class="time"><b>10:10</b><span>第 3-4 节</span></div>
+                <div class="bar"></div>
+                <div class="info"><b>英语视听说</b><span>语音室 3-204 · 李老师</span></div>
+                <div class="tag">必修</div>
+              </div>
+              <div class="sec-t"><span>下午</span><small>2 节</small></div>
+              <div class="course c3">
+                <div class="time"><b>15:50</b><span>第 7-8 节</span></div>
+                <div class="bar"></div>
+                <div class="info"><b>大学英语（三）</b><span>综合实训楼 B203</span></div>
+                <div class="tag">必修</div>
+              </div>
+              <div class="course c4">
+                <div class="time"><b>19:00</b><span>第 9-10 节</span></div>
+                <div class="bar"></div>
+                <div class="info"><b>二课活动 · 外语角</b><span>西区广场 · 已提醒</span></div>
+                <div class="tag">活动</div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 14h3M8 17h7"/></svg>今日课表</span>
+              <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>课表</span>
+              <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/><path d="M4 19a2.5 2.5 0 012.5-2.5H20"/></svg>学习</span>
+              <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>校园</span>
+              <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.4 1z"/></svg>设置</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 信任条 -->
+    <div class="wrap">
+      <div class="trust-strip reveal">
+        <div class="trust-item"><span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><span>密码不落盘<small>加密直连，仅存内存</small></span></div>
+        <div class="trust-item"><span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span>只读不写入<small>不改成绩 · 不自动报名</small></span></div>
+        <div class="trust-item"><span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span>没有服务器<small>数据只留在你手机上</small></span></div>
+        <div class="trust-item"><span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span>免费无广告<small>不收费，也不卖数据</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 功能 ===== -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-kicker">FEATURES</span>
+        <h2>它不只是课表</h2>
+        <p>把每天会用到的校园信息收进一个 App，少装几个网页、少切几次浏览器。</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat reveal">
+          <div class="f-ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15h2M14 15h2M8 18h2"/></svg></div>
+          <h3>教务课表同步 <em>核心</em></h3>
+          <p>输入本人学号和教务密码，同步本学期课表到手机；验证码由你手动输入，登录流程和浏览器访问一致。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>课表、周视图、今日提醒</div>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ico ico-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/><path d="M2 20h20"/></svg></div>
+          <h3>空教室查询</h3>
+          <p>按教学楼或时间段筛选空闲教室，自习、小组讨论不用再一层层翻教务网页。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>支持多校区 · 按节次看空闲</div>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ico ico-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M10 21a2 2 0 004 0"/></svg></div>
+          <h3>二课活动雷达</h3>
+          <p>汇总第二课堂活动信息，新活动及时提醒你；只做“提醒”，不替你报名、不抢名额。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>只读 · 不自动报名</div>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ico ico-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/><path d="M4 19a2.5 2.5 0 012.5-2.5H20"/><path d="M9 8h7"/></svg></div>
+          <h3>学习通只读汇总</h3>
+          <p>作业 DDL、收件箱、课程列表和成绩，一屏看完；只读取，不提交作业，不代替你在学习通里操作。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>仅访问 *.chaoxing.com 白名单</div>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ico ico-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 19h2v2h-2zM19 14h2v2h-2z"/></svg></div>
+          <h3>快递身份码快捷入口</h3>
+          <p>把拼多多、淘宝的快递身份码收进「校园」页，取件时少翻几层 App；也支持添加到桌面。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>已修复显示与快捷方式问题</div>
+        </article>
+        <article class="feat reveal">
+          <div class="f-ico ico-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/><path d="M9 7h6M9 11h6"/></svg></div>
+          <h3>桌面快捷方式</h3>
+          <p>长按桌面图标，可直接打开身份码、今日课表或校园天气；也可以把快捷方式单独钉到桌面。</p>
+          <div class="f-foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>适配 Android 桌面长按菜单</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 界面 ===== -->
+  <section class="block" id="screens">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-kicker">SCREENS</span>
+        <h2>淡淡的蓝，圆圆的卡片</h2>
+        <p>和 App 里保持同一套界面语言：浅蓝渐变底、白色大圆角卡片、深蓝标题与亮蓝强调色——干净、不打扰。</p>
+      </div>
+      <div class="shots">
+        <!-- 校园 · 身份码 -->
+        <div class="shot-card reveal">
+          <div class="shot-phone-wrap">
+            <div class="phone shot-scale" aria-hidden="true">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="sbar"><span>9:41</span><span class="sbar-r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><b></b></span></span></div>
+                <div class="app-head"><h3>校园</h3><p>快递身份码 · 快捷入口</p></div>
+                <div class="seg"><span>总览</span><span class="on">快递身份码</span></div>
+                <div class="app-body">
+                  <div class="info-card">
+                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 19h2v2h-2zM19 14h2v2h-2z"/></svg></span>
+                    <div><b>打开应用查看身份码</b><span>需安装对应的 Android 应用</span></div>
+                  </div>
+                  <div class="link-card">
+                    <span class="lc pdd">拼</span>
+                    <b>拼多多</b>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                  </div>
+                  <div class="link-action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+                    添加拼多多身份码到桌面
+                  </div>
+                  <div class="link-card">
+                    <span class="lc tb">淘</span>
+                    <b>淘宝</b>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                  </div>
+                  <div class="link-action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+                    添加淘宝身份码到桌面
+                  </div>
+                  <div class="mini-note">更多快捷入口：长按桌面上的应用图标，可打开身份码、今日课表或校园天气。</div>
+                </div>
+                <div class="tabbar">
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>今日课表</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>课表</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/><path d="M4 19a2.5 2.5 0 012.5-2.5H20"/></svg>学习</span>
+                  <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>校园</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.4 1z"/></svg>设置</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h4>校园 · 快递身份码</h4>
+          <p>拼多多 / 淘宝身份码快捷入口，可添加桌面</p>
+        </div>
+
+        <!-- 学习 -->
+        <div class="shot-card reveal">
+          <div class="shot-phone-wrap">
+            <div class="phone shot-scale" aria-hidden="true">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="sbar"><span>9:41</span><span class="sbar-r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><b></b></span></span></div>
+                <div class="app-head"><h3>学习</h3><p>学习通 · 仅只读汇总</p></div>
+                <div class="seg"><span class="on">待办</span><span>课程</span><span>成绩</span></div>
+                <div class="app-body">
+                  <div class="ddl-card">
+                    <span class="ddl-ico">英</span>
+                    <div class="d-info"><b>Unit 5 视听说作业</b><span>大学英语（三）</span></div>
+                    <span class="due">今天 23:00</span>
+                  </div>
+                  <div class="ddl-card">
+                    <span class="ddl-ico" style="background:#FFF3DC;color:#C77A05">思</span>
+                    <div class="d-info"><b>专题讨论：青年责任</b><span>思想道德与法治</span></div>
+                    <span class="due warn">明天</span>
+                  </div>
+                  <div class="ddl-card">
+                    <span class="ddl-ico" style="background:#EEE9FF;color:#6A4AE8">听</span>
+                    <div class="d-info"><b>单元测验 4</b><span>英语听力（一）</span></div>
+                    <span class="due ok">3 天后</span>
+                  </div>
+                  <div class="ddl-card">
+                    <span class="ddl-ico" style="background:#E3F8F0;color:#0E9F6E">翻</span>
+                    <div class="d-info"><b>翻译练习提交</b><span>英汉笔译</span></div>
+                    <span class="due ok">周日</span>
+                  </div>
+                  <div class="mini-note">只读提醒：在这里查看截止时间，交作业仍请前往学习通官方 App / 网页完成。</div>
+                </div>
+                <div class="tabbar">
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>今日课表</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>课表</span>
+                  <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/><path d="M4 19a2.5 2.5 0 012.5-2.5H20"/></svg>学习</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>校园</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.4 1z"/></svg>设置</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h4>学习 · 待办列表</h4>
+          <p>作业 DDL 与课程信息，只读汇总</p>
+        </div>
+
+        <!-- 空教室 -->
+        <div class="shot-card reveal">
+          <div class="shot-phone-wrap">
+            <div class="phone shot-scale" aria-hidden="true">
+              <div class="island"></div>
+              <div class="screen">
+                <div class="sbar"><span>9:41</span><span class="sbar-r"><span class="sig"><i></i><i></i><i></i><i></i></span><span class="bat"><b></b></span></span></div>
+                <div class="app-head"><h3>空教室</h3><p>星期二 · 第 16 周</p></div>
+                <div class="seg"><span class="on">按楼栋</span><span>按时间</span></div>
+                <div class="app-body">
+                  <div class="room-chips"><span class="on">综合实训楼</span><span>文科楼</span><span>求是中楼</span><span>启智楼</span></div>
+                  <div class="room-grid">
+                    <div class="room-row">
+                      <div class="room-name">实训楼<small>1 层</small></div>
+                      <div class="slots"><i>✓</i><i>✓</i><i class="busy">×</i><i class="busy">×</i><i>✓</i><i>✓</i><i>✓</i><i class="busy">×</i></div>
+                    </div>
+                    <div class="room-row">
+                      <div class="room-name">实训楼<small>2 层</small></div>
+                      <div class="slots"><i class="busy">×</i><i>✓</i><i>✓</i><i>✓</i><i class="busy">×</i><i>✓</i><i>✓</i><i>✓</i></div>
+                    </div>
+                    <div class="room-row">
+                      <div class="room-name">文科楼<small>3 层</small></div>
+                      <div class="slots"><i>✓</i><i>✓</i><i>✓</i><i class="busy">×</i><i>✓</i><i class="busy">×</i><i>✓</i><i>✓</i></div>
+                    </div>
+                    <div class="room-row">
+                      <div class="room-name">求是中楼<small>4 层</small></div>
+                      <div class="slots"><i class="busy">×</i><i class="busy">×</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i class="busy">×</i><i>✓</i></div>
+                    </div>
+                    <div class="room-row">
+                      <div class="room-name">启智楼<small>2 层</small></div>
+                      <div class="slots"><i>✓</i><i class="busy">×</i><i>✓</i><i>✓</i><i class="busy">×</i><i class="busy">×</i><i>✓</i><i>✓</i></div>
+                    </div>
+                  </div>
+                  <div class="legend"><span><i></i>空闲</span><span><i class="b"></i>有课</span></div>
+                  <div class="mini-note" style="margin-top:9px">数据来自教务「教室查询」，按需刷新，不后台轮询。</div>
+                </div>
+                <div class="tabbar">
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>今日课表</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>课表</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/><path d="M4 19a2.5 2.5 0 012.5-2.5H20"/></svg>学习</span>
+                  <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>校园</span>
+                  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.4 1z"/></svg>设置</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h4>校园 · 空教室</h4>
+          <p>按楼栋和节次，一眼看到哪间空着</p>
+        </div>
+      </div>
+      <p class="shot-caption-note" style="text-align:center">以上界面示意图使用 App 的真实配色与组件风格绘制；具体以安装后的实际版本为准。</p>
+    </div>
+  </section>
+
+  <!-- ===== 下载 ===== -->
+  <section class="block" id="download">
+    <div class="wrap">
+      <div class="download-card reveal">
+        <div>
+          <span class="dl-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg> ANDROID · 免费下载</span>
+          <h2>下载课表小助手 v0.11</h2>
+          <p class="dl-sub">本次更新：校园天气升级为三校区定位 + 中国气象局官方数据，自动更新更准更及时；移除宿舍电量入口与桌面组件；修复备份设置码等问题。</p>
+          <div class="dl-meta">
+            <span>版本 v0.11</span><span>Android 安装包（APK · 约 54.9 MB）</span><span>免费 · 无广告</span><span>Flutter 构建</span>
+          </div>
+          <div class="dl-sha">
+            <b>SHA-256 校验值（debug 签名，可覆盖安装旧版本）：</b><br>
+            <span class="mono">6ffd32029b1680f2cd558fa653470a3ac0f97bdf16818f50560d9fea38d69eba</span>
+          </div>
+        </div>
+        <div class="dl-right">
+          <a class="btn dl-btn" href="assets/apk/kc-assistant.apk" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
+            下载 APK 安装包
+          </a>
+          <div class="dl-steps">
+            <b>安装步骤：</b><br>
+            1. 点击上方按钮下载 APK 到手机<br>
+            2. 在文件管理里点开安装包<br>
+            3. 如提示“未知来源”，选择允许本次安装即可
+          </div>
+          <div class="dl-also">下载遇到问题？可在班级群 / 年级群联系作者获取最新安装包。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 说明 ===== -->
+  <section class="block" id="notes">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-kicker">PRIVACY &amp; NOTES</span>
+        <h2>先了解，再安装</h2>
+        <p>这是一个个人利用课余时间做的小工具，下面把它的边界讲清楚。</p>
+      </div>
+      <div class="privacy-grid">
+        <div class="panel reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>隐私与数据说明</h3>
+          <ul class="p-list">
+            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><span><b>教务密码不落盘：</b>密码仅在你点击同步时使用，加密后直接发往学校教务系统，不做本地保存，也不会上传到任何第三方服务器。</span></li>
+            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><span><b>只读访问：</b>只查询课表、成绩、空教室、二课活动列表和学习通待办；不修改数据、不提交作业、不自动报名。</span></li>
+            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><span><b>没有自己的服务器：</b>不收集、不存储同学名单或他人账号信息；没有论坛、没有用户注册、没有统计 SDK。</span></li>
+            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span><span><b>验证码由你手动输入：</b>不绕过学校登录验证，不破解任何安全校验，请求频率与正常使用网页相当。</span></li>
+          </ul>
+          <div class="disclaimer">
+            <b>免责声明：</b>课表小助手为个人开发、非官方的校园辅助工具，与学校及拼多多、淘宝、学习通等任何平台均无关联；软件名称与图标均为自行设计，不代表学校官方。所有数据来自学校公开/本人账户可见服务，使用风险由使用者自行判断。本软件完全免费、不含广告，页面中的赞助为完全自愿的赠予，不解锁任何功能、不构成交易；如学校或相关平台提出要求，将立即停止分发。
+          </div>
+        </div>
+
+        <div>
+          <div class="panel reveal">
+            <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>常见问题</h3>
+            <div class="faq">
+              <details open>
+                <summary>这是学校官方 App 吗？</summary>
+                <div class="a">不是。这是个人课余开发的作品，不是学校官方应用；使用中遇到问题也请不要联系学校教务或信息化部门。</div>
+              </details>
+              <details>
+                <summary>为什么还要我自己输验证码？</summary>
+                <div class="a">为了不绕过学校登录的安全校验。同步课表时，验证码由你本人手动输入，流程和你在浏览器里登录教务系统一致。</div>
+              </details>
+              <details>
+                <summary>我的账号密码会被上传或保存吗？</summary>
+                <div class="a">不会。App 没有自己的后端服务器，密码加密后直接发给教务系统，不落盘、不上传；同步结果只显示在你手机屏幕上。</div>
+              </details>
+              <details>
+                <summary>支持 iPhone 吗？会收费吗？</summary>
+                <div class="a">目前仅提供 Android 安装包，暂无 iOS 版本。软件完全免费、无广告，也没有付费功能；赞助只是自愿请作者喝杯奶茶，不影响任何功能的使用。</div>
+              </details>
+              <details>
+                <summary>赞助后会有付费功能或去广告版吗？</summary>
+                <div class="a">不会。赞助完全出于自愿，不解锁任何功能，也不存在“付费版”“会员版”。所有功能对所有人一样免费开放。</div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 赞助 ===== -->
+  <section class="block" id="support">
+    <div class="wrap">
+      <div class="support-card reveal">
+        <div class="support-copy">
+          <span class="sec-kicker" style="color:#C77A05">SUPPORT</span>
+          <h2>支持课表小助手</h2>
+          <p class="support-lead">如果课表小助手让你的校园生活方便了一点，欢迎请开发者喝杯奶茶。赞助完全自愿，不影响任何功能的使用。</p>
+          <ul class="support-points">
+            <li>完全自愿，金额随意，不赞助也照样用全部功能</li>
+            <li>不解锁功能、没有广告、没有付费特权</li>
+            <li>赞助仅用于个人开发与维护，与学校及任何平台无关</li>
+          </ul>
+          <p class="support-thanks">课表小助手基于开源项目 NewClass 二次开发，也感谢原作者 adnogpu 的付出；如果你愿意，也欢迎去支持原项目。</p>
+        </div>
+        <div class="qr-col">
+          <div class="qr-box" id="qrBox">
+            <div class="qr-placeholder" id="qrPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 19h2v2h-2zM19 14h2v2h-2z"/></svg>
+              <b>微信赞赏码</b>
+              <span>赞赏码待添加<br>感谢每一份心意</span>
+            </div>
+          </div>
+          <div class="qr-cap">
+            <b>微信扫码赞助</b>
+            <span>也可以保存图片，在微信「扫一扫」里从相册选择。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="donor-card reveal">
+        <div class="donor-head">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.6 1.1 4.4 2.7h2c.8-1.6 2.4-2.7 4.4-2.7 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>赞助名单</h3>
+          <p>感谢每一位支持课表小助手的同学，也谢谢选择匿名的你。</p>
+        </div>
+        <div class="donor-empty" id="donorList">
+          <!-- 想添加名字时，把下面这行复制若干份并去掉 hidden，填入对方同意公开的昵称：
+               <span class="donor-name">某同学</span> -->
+          <span class="donor-name" hidden>示例昵称</span>
+          <span class="donor-hint">暂时还没有公开昵称，期待第一位支持的同学</span>
+        </div>
+        <p class="donor-note">想在这里留下昵称，可以在付款备注中写「同意公开昵称」并附上昵称。名单由作者手动更新，只展示昵称，不会公开金额或其他信息。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#fff"/><rect x="3" y="5" width="18" height="5.5" rx="2.75" fill="#132541"/><rect x="7" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><rect x="14.8" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><circle cx="7.6" cy="14" r="1.5" fill="#2564D9"/><circle cx="12" cy="14" r="1.5" fill="#B9CBEA"/><circle cx="16.4" cy="14" r="1.5" fill="#2564D9"/></svg></span>
+        课表小助手
+      </div>
+      <div class="foot-links">
+        <a href="#features">功能</a>
+        <a href="#screens">界面</a>
+        <a href="#download">下载</a>
+        <a href="#support">赞助</a>
+        <a href="#notes">说明</a>
+      </div>
+    </div>
+    <p class="foot-note">© 2026 课表小助手 · 非官方个人作品 · 免费提供，不含广告；赞助完全自愿。基于开源项目 NewClass（作者 adnogpu）二次开发，遵循 MIT License 并保留原作者署名。本页面为纯静态介绍页，无统计脚本、无第三方追踪。</p>
+  </div>
+</footer>
+
+<script>
+  // 顶栏滚动阴影
+  (function(){
+    var bar = document.getElementById('topbar');
+    function onScroll(){ bar.classList.toggle('scrolled', window.scrollY > 8); }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  })();
+
+  // 赞赏码：存在 assets/donate-qr.png 时自动显示，否则保留占位提示
+  (function(){
+    var box = document.getElementById('qrBox');
+    var ph = document.getElementById('qrPlaceholder');
+    if(!box) return;
+    var probe = new Image();
+    probe.onload = function(){
+      var img = document.createElement('img');
+      img.src = probe.src;
+      img.alt = '微信赞赏码';
+      box.appendChild(img);
+      box.classList.add('has-qr');
+      if(ph) ph.hidden = true;
+    };
+    probe.src = 'assets/donate-qr.png';
+  })();
+
+  // 滚动显现
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){
+      els.forEach(function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold: .12, rootMargin: '0px 0px -30px 0px'});
+    els.forEach(function(el){ io.observe(el); });
+  })();
+</script>
+</body>
+</html>
