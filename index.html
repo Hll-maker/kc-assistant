@@ -6,7 +6,8 @@
 <title>课表小助手 · 把课表装进口袋</title>
 <meta name="description" content="课表小助手：面向在校大学生的轻量课表工具，支持教务课表同步、三校区校园天气、空教室查询、二课活动提醒、学习通待办汇总。非官方个人作品，免费、只读、不保存密码。">
 <meta name="theme-color" content="#F3F7FF">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232564D9'/%3E%3Crect x='14' y='18' width='36' height='32' rx='7' fill='%23fff'/%3E%3Crect x='14' y='18' width='36' height='10' rx='5' fill='%23132541'/%3E%3Crect x='21' y='11' width='5' height='13' rx='2.5' fill='%23132541'/%3E%3Crect x='38' y='11' width='5' height='13' rx='2.5' fill='%23132541'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%232564D9'/%3E%3Ccircle cx='32' cy='36' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='40' cy='36' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='24' cy='44' r='3' fill='%239DB9F0'/%3E%3Ccircle cx='32' cy='44' r='3' fill='%232564D9'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/app-icon.png">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
 <style>
   :root{
     --navy:#132541;
@@ -56,8 +57,8 @@
   .topbar.scrolled{border-color:rgba(19,37,65,.07);box-shadow:0 6px 24px rgba(19,37,65,.05)}
   .topbar-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.3px}
-  .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#3D7BFF,#1C4FC4);display:grid;place-items:center;box-shadow:0 6px 14px rgba(37,100,217,.32)}
-  .brand-mark svg{width:22px;height:22px}
+  .brand-mark{width:38px;height:38px;border-radius:12px;background:#FFF4DD;display:grid;place-items:center;box-shadow:0 6px 14px rgba(224,132,44,.26);overflow:hidden}
+  .brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
   .brand .ver{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:2px 8px;border-radius:999px;letter-spacing:.2px}
   .nav{display:flex;align-items:center;gap:6px}
   .nav a{padding:8px 14px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--navy-soft);transition:.2s}
@@ -352,7 +353,7 @@
   .foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .foot-brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy)}
   .foot-brand .brand-mark{width:28px;height:28px;border-radius:9px}
-  .foot-brand .brand-mark svg{width:16px;height:16px}
+  .foot-brand .brand-mark img{width:100%;height:100%}
   .foot-links{display:flex;gap:18px;flex-wrap:wrap}
   .foot-links a:hover{color:var(--blue)}
   .foot-note{margin-top:14px;font-size:12px;color:#93A2B7;line-height:1.8}
@@ -408,9 +409,7 @@
 <header class="topbar" id="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#top" aria-label="课表小助手 首页">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#fff"/><rect x="3" y="5" width="18" height="5.5" rx="2.75" fill="#132541"/><rect x="7" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><rect x="14.8" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><circle cx="7.6" cy="14" r="1.5" fill="#2564D9"/><circle cx="12" cy="14" r="1.5" fill="#9DB9F0"/><circle cx="16.4" cy="14" r="1.5" fill="#2564D9"/><circle cx="7.6" cy="17.4" r="1.5" fill="#9DB9F0"/><circle cx="12" cy="17.4" r="1.5" fill="#2564D9"/></svg>
-      </span>
+      <span class="brand-mark" aria-hidden="true"><img src="assets/app-icon.png" alt=""></span>
       课表小助手
       <span class="ver">v0.11</span>
     </a>
@@ -732,7 +731,7 @@
         <div>
           <span class="dl-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg> ANDROID · 免费下载</span>
           <h2>下载课表小助手 v0.11</h2>
-          <p class="dl-sub">本次更新：校园天气升级为三校区定位 + 中国气象局官方数据，自动更新更准更及时；移除宿舍电量入口与桌面组件；修复备份设置码等问题。</p>
+          <p class="dl-sub">本次更新：校园天气升级为三校区定位 + 中国气象局官方数据，自动更新更准更及时；修复备份设置码等问题。</p>
           <div class="dl-meta">
             <span>版本 v0.11</span><span>Android 安装包（APK · 约 54.9 MB）</span><span>免费 · 无广告</span><span>Flutter 构建</span>
           </div>
@@ -863,7 +862,7 @@
   <div class="wrap">
     <div class="foot-in">
       <div class="foot-brand">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="4" fill="#fff"/><rect x="3" y="5" width="18" height="5.5" rx="2.75" fill="#132541"/><rect x="7" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><rect x="14.8" y="2.5" width="2.2" height="6" rx="1.1" fill="#fff"/><circle cx="7.6" cy="14" r="1.5" fill="#2564D9"/><circle cx="12" cy="14" r="1.5" fill="#B9CBEA"/><circle cx="16.4" cy="14" r="1.5" fill="#2564D9"/></svg></span>
+        <span class="brand-mark" aria-hidden="true"><img src="assets/app-icon.png" alt=""></span>
         课表小助手
       </div>
       <div class="foot-links">
